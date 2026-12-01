@@ -46,15 +46,15 @@
     </div>
 
     <div id="merci" class="cache">
-      <div class="rond vert"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="rond vert" id="rond"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 id="titre">Merci, votre accord est enregistré</h1>
-      <p class="sous">L’acompte sera payé à l’administration fiscale à l’échéance.</p>
+      <p class="sous" id="soustitre">L’acompte sera payé à l’administration fiscale à l’échéance.</p>
       <table class="recap">
         <tr><td class="l">Société</td><td class="v" id="vs"></td></tr>
         <tr><td class="l">Impôt</td><td class="v" id="vp"></td></tr>
         <tr><td class="l">Montant</td><td class="v" id="vm" style="white-space:nowrap;"></td></tr>
         <tr><td class="l">Prélèvement</td><td class="v" id="vd"></td></tr>
-        <tr><td class="l">Accord enregistré le</td><td class="v" id="vq"></td></tr>
+        <tr><td class="l" id="lq">Accord enregistré le</td><td class="v" id="vq"></td></tr>
       </table>
       <p class="info">Vous pouvez fermer cette page.</p>
     </div>
@@ -88,7 +88,7 @@
   function ecrire(id, texte) { document.getElementById(id).textContent = texte; }
 
   var q = new URLSearchParams(window.location.search);
-  var s = q.get('s'), n = q.get('n'), m = q.get('m'), e = q.get('e'), k = q.get('k'), x = q.get('x');
+  var s = q.get('s'), n = q.get('n'), m = q.get('m'), e = q.get('e'), k = q.get('k'), x = q.get('x'), a = q.get('a') || '';
 
   if (!s || !n || !m || !e || !k || !x || !/^[A-Za-z0-9_-]+$/.test(x)) { montrer('invalide'); return; }
 
@@ -97,13 +97,23 @@
   ecrire('vm', m + ' EUR');
   ecrire('vd', 'le ' + e);
 
-  var params = new URLSearchParams({ s: s, n: n, m: m, e: e, k: k });
+  var params = new URLSearchParams({ s: s, n: n, m: m, e: e, k: k, a: a });
   var url = 'https://script.google.com/macros/s/' + x + '/exec?' + params.toString();
 
   fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' })
     .then(function (r) { return r.json(); })
     .then(function (r) {
       if (r && r.ok) {
+        if (r.refus) {
+          document.getElementById('rond').className = 'rond orange';
+          document.getElementById('rond').innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.5" fill="none" stroke="#e67e22" stroke-width="2.6" stroke-linecap="round"/></svg>';
+          ecrire('titre', 'Votre réponse est enregistrée');
+          ecrire('soustitre', 'Nous allons vous contacter.');
+          ecrire('lq', 'Réponse enregistrée le');
+          ecrire('vq', r.deja || r.quand || '');
+          montrer('merci');
+          return;
+        }
         if (r.deja) {
           ecrire('titre', 'Votre accord est déjà enregistré');
           ecrire('vq', r.deja);
