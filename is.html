@@ -4,26 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Accord acompte d’IS – Cabinet AURE</title>
+<title>Acompte d’impôt sur les sociétés – Cabinet AURE</title>
 <style>
-  body{margin:0;background:#eef1f5;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#222222;}
+  body{margin:0;background:#eef1f5;font-family:Arial,Helvetica,sans-serif;color:#222222;}
   .page{max-width:560px;margin:0 auto;padding:32px 16px 40px;}
   .carte{background:#ffffff;border-radius:12px;box-shadow:0 4px 24px rgba(30,58,95,.12);overflow:hidden;}
-  .entete{padding:28px 24px 22px;text-align:center;border-bottom:3px solid #a8892b;}
+  .entete{padding:26px 24px 20px;text-align:center;border-bottom:3px solid #a8892b;}
   .entete img{width:340px;max-width:100%;height:auto;}
   .nom{font-size:24px;letter-spacing:2px;display:none;}
-  .corps{padding:32px 28px 26px;text-align:center;}
+  .corps{padding:28px 26px 26px;}
+  .centre{text-align:center;}
   .rond{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;}
   .vert{background:#e7f4ea;}
   .orange{background:#fdf0e1;}
-  h1{font-size:22px;color:#1e3a5f;margin:0 0 8px;font-weight:600;}
-  .sous{font-size:15px;color:#555555;margin:0 0 24px;line-height:22px;}
+  h1{font-size:22px;color:#1e3a5f;margin:0 0 8px;font-weight:600;text-align:center;}
+  .sous{font-size:15px;color:#555555;margin:0 0 22px;line-height:22px;text-align:center;}
   table.recap{width:100%;border-collapse:collapse;text-align:left;font-size:15px;margin:0 0 22px;background:#f7f9fb;border-radius:8px;}
   table.recap td{padding:12px 14px;border-bottom:1px solid #e3e8ef;}
   table.recap tr:last-child td{border-bottom:0;}
   table.recap td.l{color:#6b6b6b;}
   table.recap td.v{font-weight:600;color:#1e3a5f;text-align:right;}
-  .info{font-size:13px;color:#6b6b6b;line-height:20px;margin:0;}
+  .info{font-size:13px;color:#6b6b6b;line-height:20px;margin:0;text-align:center;}
+  .question{font-size:15px;font-weight:bold;margin:0 0 10px;}
+  .choix{display:block;font-size:15px;padding:7px 0;cursor:pointer;}
+  .choix input{margin:0 8px 0 0;width:17px;height:17px;vertical-align:-3px;accent-color:#1e3a5f;}
+  .bloc{margin:4px 0 10px 26px;padding:12px 14px;background:#f4f7fb;border-radius:6px;}
+  .lib{font-size:13px;color:#555555;margin:0 0 6px;}
+  .etoile{color:#c62828;}
+  .montant{display:flex;align-items:center;gap:8px;}
+  .montant input{width:130px;height:34px;border:1px solid #c9ced6;border-radius:6px;padding:0 10px;font-size:15px;box-sizing:border-box;}
+  .aide{font-size:12px;color:#777777;margin:5px 0 0;}
+  .avert{font-size:12px;color:#333333;background:#fff9c4;border-radius:4px;padding:8px 10px;margin:10px 0 0;line-height:18px;}
+  textarea{width:100%;min-height:64px;border:1px solid #c9ced6;border-radius:6px;padding:8px;font-family:inherit;font-size:14px;box-sizing:border-box;background:#fafbfc;}
+  .err{font-size:12px;color:#c62828;margin:5px 0 0;display:none;}
+  .rouge{border-color:#c62828 !important;}
+  .btn{display:inline-block;background:#1e3a5f;color:#ffffff;font-weight:bold;font-size:15px;padding:11px 30px;border:0;border-radius:6px;cursor:pointer;font-family:inherit;}
+  .btn[disabled]{opacity:.6;cursor:default;}
   .pied{background:#383e42;padding:16px 24px;text-align:center;font-size:13px;color:#ffffff;line-height:21px;}
   .pied a{color:#ffffff;text-decoration:none;white-space:nowrap;font-weight:600;}
   .pied .adr{font-size:11px;color:#d5d9dc;letter-spacing:.3px;}
@@ -42,19 +58,38 @@
 
     <div id="attente">
       <div class="roue"></div>
-      <p class="sous">Enregistrement de votre accord en cours…</p>
+      <p class="sous">Enregistrement de votre réponse en cours…</p>
+    </div>
+
+    <div id="formulaire" class="cache">
+      <h1>Vous ne validez pas l’acompte</h1>
+      <p class="sous" id="rappel"></p>
+      <p class="question">Pour quelle raison ?</p>
+      <label class="choix"><input type="radio" name="c" value="montant">Je souhaite modifier le montant</label>
+      <div class="bloc cache" id="blocMontant">
+        <p class="lib">Nouveau montant <span class="etoile">*</span></p>
+        <div class="montant"><input id="nm" type="text" inputmode="decimal" autocomplete="off"><span>EUR</span></div>
+        <p class="aide">Indiquez 0 pour supprimer l’acompte.</p>
+        <p class="err" id="errMontant"></p>
+        <p class="avert">La réduction d’un acompte est effectuée sous votre responsabilité. Une insuffisance de versement peut entraîner une majoration et des intérêts de retard.</p>
+      </div>
+      <label class="choix"><input type="radio" name="c" value="autre">Autre raison</label>
+      <p class="lib" style="margin-top:12px">Précisions (obligatoires si « Autre raison »)</p>
+      <textarea id="pr" maxlength="1000"></textarea>
+      <p class="err" id="errPr">Merci de préciser votre raison.</p>
+      <p class="err" id="errChoix">Merci de choisir une raison.</p>
+      <div class="centre" style="margin-top:18px"><button class="btn" id="envoyer" type="button">Envoyer ma réponse</button></div>
     </div>
 
     <div id="merci" class="cache">
-      <div class="rond vert" id="rond"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <h1 id="titre">Merci, votre accord est enregistré</h1>
-      <p class="sous" id="soustitre">L’acompte sera payé à l’administration fiscale à l’échéance.</p>
-      <table class="recap">
+      <div class="rond vert"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1 id="titre"></h1>
+      <p class="sous" id="soustitre"></p>
+      <table class="recap" id="recap">
         <tr><td class="l">Société</td><td class="v" id="vs"></td></tr>
-        <tr><td class="l">Impôt</td><td class="v" id="vp"></td></tr>
-        <tr><td class="l">Montant</td><td class="v" id="vm" style="white-space:nowrap;"></td></tr>
-        <tr><td class="l">Prélèvement</td><td class="v" id="vd"></td></tr>
-        <tr><td class="l" id="lq">Accord enregistré le</td><td class="v" id="vq"></td></tr>
+        <tr><td class="l">Impôt</td><td class="v" id="vi"></td></tr>
+        <tr id="lm"><td class="l" id="lmLib">Montant</td><td class="v" id="vm" style="white-space:nowrap;"></td></tr>
+        <tr id="ld"><td class="l">Prélèvement</td><td class="v" id="vd"></td></tr>
       </table>
       <p class="info">Vous pouvez fermer cette page.</p>
     </div>
@@ -80,54 +115,104 @@
 
 <script>
 (function () {
+  function $(id) { return document.getElementById(id); }
   function montrer(id) {
-    ['attente', 'merci', 'erreur', 'invalide'].forEach(function (x) {
-      document.getElementById(x).className = (x === id) ? '' : 'cache';
+    ['attente', 'formulaire', 'merci', 'erreur', 'invalide'].forEach(function (x) {
+      $(x).className = (x === id) ? '' : 'cache';
     });
   }
-  function ecrire(id, texte) { document.getElementById(id).textContent = texte; }
+  function ecrire(id, texte) { $(id).textContent = texte; }
+  function eur(n) { return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\s ]/g, ' '); }
 
   var q = new URLSearchParams(window.location.search);
-  var s = q.get('s'), n = q.get('n'), m = q.get('m'), e = q.get('e'), k = q.get('k'), x = q.get('x'), a = q.get('a') || '';
+  var s = q.get('s'), n = q.get('n'), m = q.get('m'), e = q.get('e'), r = q.get('r') || '4ème';
+  var k = q.get('k'), x = q.get('x'), a = q.get('a') || '';
 
   if (!s || !n || !m || !e || !k || !x || !/^[A-Za-z0-9_-]+$/.test(x)) { montrer('invalide'); return; }
 
+  var montantInitial = Number(m.replace(/[\s  ]/g, '').replace(',', '.'));
+  m = m.replace(/ /g, '\u00a0');
+  e = e.replace(/ (?=\d{4}$)/, '\u00a0');
   ecrire('vs', s);
-  ecrire('vp', 'Acompte d’impôt sur les sociétés');
-  ecrire('vm', m + ' EUR');
-  ecrire('vd', 'le ' + e);
+  ecrire('vi', r + ' acompte d’IS');
+  ecrire('vd', 'à compter du ' + e);
 
-  var params = new URLSearchParams({ s: s, n: n, m: m, e: e, k: k, a: a });
-  var url = 'https://script.google.com/macros/s/' + x + '/exec?' + params.toString();
+  function confirmer(rep, choix, nouveau) {
+    if (rep.type === 'accord') {
+      ecrire('titre', rep.deja ? 'Votre accord est déjà enregistré' : 'Merci, votre accord est enregistré');
+      ecrire('soustitre', '');
+      ecrire('lmLib', 'Montant'); ecrire('vm', m + '\u00a0EUR');
+      $('lm').style.display = ''; $('ld').style.display = '';
+    } else if (rep.deja) {
+      ecrire('titre', 'Votre réponse est déjà enregistrée');
+      ecrire('soustitre', '');
+      $('lm').style.display = 'none'; $('ld').style.display = 'none';
+    } else if (choix === 'montant') {
+      ecrire('titre', 'Votre demande est enregistrée');
+      ecrire('soustitre', 'L’acompte sera prélevé pour le nouveau montant.');
+      ecrire('lmLib', 'Nouveau montant'); ecrire('vm', (rep.nouveau || eur(nouveau)) + '\u00a0EUR');
+      $('lm').style.display = ''; $('ld').style.display = '';
+    } else {
+      ecrire('titre', 'Votre réponse est enregistrée');
+      ecrire('soustitre', '');
+      $('lm').style.display = 'none'; $('ld').style.display = 'none';
+    }
+    montrer('merci');
+  }
 
-  fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' })
-    .then(function (r) { return r.json(); })
-    .then(function (r) {
-      if (r && r.ok) {
-        if (r.refus) {
-          document.getElementById('rond').className = 'rond orange';
-          document.getElementById('rond').innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.5" fill="none" stroke="#e67e22" stroke-width="2.6" stroke-linecap="round"/></svg>';
-          ecrire('titre', 'Votre réponse est enregistrée');
-          ecrire('soustitre', 'Nous allons vous contacter.');
-          ecrire('lq', 'Réponse enregistrée le');
-          ecrire('vq', r.deja || r.quand || '');
-          montrer('merci');
-          return;
-        }
-        if (r.deja) {
-          ecrire('titre', 'Votre accord est déjà enregistré');
-          ecrire('vq', r.deja);
-        } else {
-          ecrire('vq', r.quand || '');
-        }
-        montrer('merci');
-      } else if (r && r.erreur === 'Lien non valide') {
-        montrer('invalide');
-      } else {
-        montrer('erreur');
+  function appeler(extra, choix, nouveau) {
+    var p = { s: s, n: n, m: m, e: e, k: k, a: a };
+    for (var c in extra) p[c] = extra[c];
+    var url = 'https://script.google.com/macros/s/' + x + '/exec?' + new URLSearchParams(p).toString();
+    montrer('attente');
+    fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' })
+      .then(function (res) { return res.json(); })
+      .then(function (rep) {
+        if (rep && rep.ok) confirmer(rep, choix, nouveau);
+        else if (rep && rep.erreur === 'Lien non valide') montrer('invalide');
+        else montrer('erreur');
+      })
+      .catch(function () { montrer('erreur'); });
+  }
+
+  if (a !== 'n') { appeler({}, 'accord'); return; }
+
+  // ---- Je ne valide pas : formulaire ----
+  ecrire('rappel', s + ' – ' + r + ' acompte d’IS – ' + m + '\u00a0EUR');
+  montrer('formulaire');
+
+  var radios = document.querySelectorAll('input[name="c"]');
+  function choixActuel() { for (var i = 0; i < radios.length; i++) if (radios[i].checked) return radios[i].value; return ''; }
+  for (var i = 0; i < radios.length; i++) radios[i].addEventListener('change', function () {
+    $('blocMontant').className = choixActuel() === 'montant' ? 'bloc' : 'bloc cache';
+    $('errChoix').style.display = 'none';
+  });
+  $('nm').addEventListener('input', function () { $('errMontant').style.display = 'none'; $('nm').classList.remove('rouge'); });
+  $('pr').addEventListener('input', function () { $('errPr').style.display = 'none'; $('pr').classList.remove('rouge'); });
+
+  $('envoyer').addEventListener('click', function () {
+    var choix = choixActuel();
+    var pr = $('pr').value.trim();
+    if (!choix) { $('errChoix').style.display = 'block'; return; }
+    if (choix === 'montant') {
+      var brut = $('nm').value.replace(/[\s  ]/g, '').replace(',', '.');
+      var v = Number(brut);
+      if (brut === '' || isNaN(v) || v < 0) {
+        ecrire('errMontant', 'Merci d’indiquer le nouveau montant.');
+        $('errMontant').style.display = 'block'; $('nm').classList.add('rouge'); return;
       }
-    })
-    .catch(function () { montrer('erreur'); });
+      if (v >= montantInitial) {
+        ecrire('errMontant', 'Le nouveau montant doit être inférieur à ' + m + '\u00a0EUR.');
+        $('errMontant').style.display = 'block'; $('nm').classList.add('rouge'); return;
+      }
+      $('envoyer').disabled = true;
+      appeler({ c: 'montant', nm: String(Math.round(v)), p: pr }, 'montant', Math.round(v));
+    } else {
+      if (!pr) { $('errPr').style.display = 'block'; $('pr').classList.add('rouge'); return; }
+      $('envoyer').disabled = true;
+      appeler({ c: 'autre', p: pr }, 'autre');
+    }
+  });
 })();
 </script>
 </body>
